@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 Full-Stack Developer Roadmap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #FAFAF9; color: #44403C; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #E7E5E4; }
+        ::-webkit-scrollbar-thumb { background: #A8A29E; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #78716C; }
+
+        /* Chart Container Strict Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px; /* Max width to prevent stretching */
+            height: 300px;    /* Base height */
+            max-height: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Interactive Element Styling */
+        .week-card { transition: all 0.3s ease; }
+        .week-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+        .active-tab { border-bottom: 2px solid #D97706; color: #D97706; font-weight: 600; }
+        .inactive-tab { color: #78716C; }
+        .inactive-tab:hover { color: #44403C; }
+        
+        /* Checkbox styling */
+        .custom-checkbox {
+            appearance: none;
+            background-color: #fff;
+            margin: 0;
+            font: inherit;
+            color: currentColor;
+            width: 1.15em;
+            height: 1.15em;
+            border: 2px solid #D6D3D1;
+            border-radius: 0.15em;
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+        }
+        .custom-checkbox::before {
+            content: "";
+            width: 0.65em;
+            height: 0.65em;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em #D97706; /* Amber-600 */
+            transform-origin: center;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+        .custom-checkbox:checked::before { transform: scale(1); }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl mr-2">🚀</span>
+                    <h1 class="text-xl font-bold text-stone-800 tracking-tight">Full-Stack Path <span class="text-amber-600">2026</span></h1>
+                </div>
+                <!-- Progress Widget -->
+                <div class="flex items-center space-x-4">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-xs text-stone-500 uppercase font-semibold">Overall Progress</p>
+                        <p class="text-sm font-bold text-amber-600" id="global-progress-text">0%</p>
+                    </div>
+                    <div class="w-24 h-2 bg-stone-200 rounded-full overflow-hidden">
+                        <div id="global-progress-bar" class="h-full bg-amber-500 transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Sidebar / Navigation (Left Column) -->
+        <nav class="lg:col-span-3 space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-6">
+                <h3 class="text-lg font-semibold text-stone-800 mb-4">The Journey</h3>
+                <div class="space-y-1">
+                    <button onclick="switchView('dashboard')" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-colors active-tab" id="btn-dashboard">
+                        <span>📊</span> <span>Dashboard Overview</span>
+                    </button>
+                    <button onclick="switchView('month1')" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-colors inactive-tab hover:bg-stone-50" id="btn-month1">
+                        <span>🎨</span> <span>Month 1: Frontend</span>
+                    </button>
+                    <button onclick="switchView('month2')" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-colors inactive-tab hover:bg-stone-50" id="btn-month2">
+                        <span>⚡</span> <span>Month 2: JavaScript</span>
+                    </button>
+                    <button onclick="switchView('month3')" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-colors inactive-tab hover:bg-stone-50" id="btn-month3">
+                        <span>⚛️</span> <span>Month 3: React</span>
+                    </button>
+                    <button onclick="switchView('month4')" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-colors inactive-tab hover:bg-stone-50" id="btn-month4">
+                        <span>🔙</span> <span>Month 4: Backend</span>
+                    </button>
+                    <button onclick="switchView('month5')" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-colors inactive-tab hover:bg-stone-50" id="btn-month5">
+                        <span>🔗</span> <span>Month 5: Integration</span>
+                    </button>
+                    <button onclick="switchView('month6')" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-colors inactive-tab hover:bg-stone-50" id="btn-month6">
+                        <span>🤖</span> <span>Month 6: AI & Capstone</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resource Quick Links -->
+            <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-6">
+                <h3 class="text-sm font-semibold text-stone-500 uppercase mb-4 tracking-wider">Top Resources</h3>
+                <ul class="space-y-3 text-sm">
+                    <li><a href="https://developer.mozilla.org/" target="_blank" class="flex items-center text-stone-600 hover:text-amber-600 transition-colors"><span class="mr-2">📘</span> MDN Web Docs</a></li>
+                    <li><a href="https://javascript.info/" target="_blank" class="flex items-center text-stone-600 hover:text-amber-600 transition-colors"><span class="mr-2">📒</span> JavaScript.info</a></li>
+                    <li><a href="https://react.dev/" target="_blank" class="flex items-center text-stone-600 hover:text-amber-600 transition-colors"><span class="mr-2">⚛️</span> React.dev</a></li>
+                    <li><a href="https://nextjs.org/learn" target="_blank" class="flex items-center text-stone-600 hover:text-amber-600 transition-colors"><span class="mr-2">▲</span> Next.js Learn</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content Area (Right Column) -->
+        <div class="lg:col-span-9 space-y-6" id="main-content">
+            <!-- Content will be injected here via JS -->
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-stone-200 mt-auto py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-stone-400 text-sm">
+            <p>Generated for 2026 Full-Stack Mastery Roadmap</p>
+        </div>
+    </footer>
+
+    <!-- Placeholders required by prompt -->
+    <!-- Chosen Palette: Warm Neutrals (Stone/Isabelline) with Amber Accents. Designed for calm, long-term reading and focus. -->
+    
+    <!-- Application Structure Plan: 
+         Structure: Dashboard + Monthly Detail Views. 
+         Reasoning: A 6-month roadmap is overwhelming if viewed all at once. The 'Dashboard' provides the high-level strategy (the 'why' and 'what'), while individual 'Month' views allow the user to focus on immediate tasks (the 'how'). 
+         Key Interaction: Users can navigate between months using the sidebar. Within each month, they can expand weeks to see daily tasks and 'check off' progress, which updates the global state. This gamifies the long journey. 
+         Visuals: Charts are used to summarize the curriculum balance (Frontend vs Backend) and to track user progress dynamically. 
+    -->
+
+    <!-- Visualization & Content Choices: 
+         1. Curriculum Balance (Doughnut Chart): Shows the breakdown of time spent on different tech stacks (Frontend, JS Logic, React, Backend, Integration, AI). Goal: Inform user of the roadmap's weight distribution.
+         2. Progress Tracker (Dynamic Bar): Visual feedback on completed weeks. Goal: Motivate.
+         3. Weekly Accordions (Interactive Text): Allows hiding detailed daily schedules until needed to reduce cognitive load.
+         4. NO SVG/Mermaid: All icons are Unicode. Charts are Chart.js (Canvas).
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script>
+        // --- 1. Data Definitions ---
+        const roadmapData = {
+            dashboard: {
+                title: "Your 2026 Roadmap Overview",
+                description: "A comprehensive, 24-week journey from zero to job-ready Full Stack Engineer. This dashboard tracks your progress and outlines the curriculum distribution.",
+                content: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                            <h3 class="text-lg font-bold text-stone-800 mb-2">Curriculum Balance</h3>
+                            <p class="text-sm text-stone-500 mb-4">Time allocation by technology domain.</p>
+                            <div class="chart-container">
+                                <canvas id="curriculumChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 flex flex-col justify-center">
+                            <h3 class="text-lg font-bold text-stone-800 mb-4">Roadmap Philosophy</h3>
+                            <ul class="space-y-4 text-stone-600">
+                                <li class="flex items-start"><span class="mr-3 text-amber-500 text-xl">☝️</span> <span><strong>The 2-1-1 Rule:</strong> 2 hours learning, 1 hour practice, 1 hour building.</span></li>
+                                <li class="flex items-start"><span class="mr-3 text-amber-500 text-xl">🧱</span> <span><strong>Foundations First:</strong> We don't touch React until Month 3. Logic matters more than syntax.</span></li>
+                                <li class="flex items-start"><span class="mr-3 text-amber-500 text-xl">🤖</span> <span><strong>AI-Integrated:</strong> Learning to code in 2026 means learning to engineer with AI, not just write syntax.</span></li>
+                            </ul>
+                            <div class="mt-8 bg-stone-50 p-4 rounded-lg border border-stone-200">
+                                <h4 class="font-bold text-stone-700">Current Status</h4>
+                                <div class="flex justify-between items-center mt-2">
+                                    <span class="text-sm text-stone-500">Weeks Completed:</span>
+                                    <span class="text-lg font-bold text-amber-600" id="dash-completed-count">0 / 24</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            month1: {
+                title: "Month 1: Frontend Foundations",
+                goal: "Build responsive, professional-looking layouts.",
+                intro: "The visual web is your playground. In this month, we focus strictly on the structure (HTML) and style (CSS) of the web. By the end, you will stop using 'div soup' and start building accessible, semantic, and beautiful interfaces using modern tools like Flexbox, Grid, and Tailwind CSS.",
+                project: {
+                    title: "Responsive Landing Page Clone",
+                    desc: "Choose a SaaS site (e.g., Linear, Shopify) and clone the UI perfectly.",
+                    icon: "🎨"
+                },
+                weeks: [
+                    {
+                        id: "w1", title: "Week 1: Semantic HTML & Accessibility",
+                        days: [
+                            "Day 1-2: HTML5 tags, Semantic structure (main, section, article).",
+                            "Day 3-4: Forms, Validations, and Input types.",
+                            "Day 5: Web Accessibility (WCAG), ARIA labels, Alt text."
+                        ],
+                        resources: [
+                            { name: "MDN HTML Basics", url: "https://developer.mozilla.org/en-US/docs/Learn/HTML", type: "Docs" },
+                            { name: "Kevin Powell (YT)", url: "https://www.youtube.com/@kevinpowell", type: "Video" }
+                        ],
+                        check: "Why is 'div' soup bad for SEO and Accessibility?"
+                    },
+                    {
+                        id: "w2", title: "Week 2: Modern CSS Layouts",
+                        days: [
+                            "Day 1-2: Flexbox (Aligning items, wrapping, basis).",
+                            "Day 3-4: CSS Grid (Template areas, repeat, minmax).",
+                            "Day 5: Responsive Design (Media queries vs. Clamp)."
+                        ],
+                        resources: [
+                            { name: "Flexbox Froggy", url: "https://flexboxfroggy.com/", type: "Game" },
+                            { name: "CSS-Tricks Grid Guide", url: "https://css-tricks.com/snippets/css/complete-guide-grid/", type: "Docs" }
+                        ],
+                        check: "Explain the difference between 'justify-content' and 'align-items'."
+                    },
+                    {
+                        id: "w3", title: "Week 3: Design Systems & Tailwind CSS",
+                        days: [
+                            "Day 1-3: Tailwind Utility classes, Configuration, and Customization.",
+                            "Day 4-5: UI Design principles (Hierarchy, Spacing, Typography)."
+                        ],
+                        resources: [
+                            { name: "Tailwind Docs", url: "https://tailwindcss.com/docs", type: "Docs" },
+                            { name: "Refactoring UI", url: "https://www.refactoringui.com/", type: "Book" }
+                        ],
+                        check: "Why use utility classes over traditional CSS files?"
+                    },
+                    {
+                        id: "w4", title: "Week 4: Deployment & Portfolio Setup",
+                        days: [
+                            "Day 1-3: Git/GitHub (Branching, PRs).",
+                            "Day 4-5: Hosting on Vercel/Netlify."
+                        ],
+                        resources: [
+                            { name: "GitHub Skills", url: "https://skills.github.com/", type: "Interactive" }
+                        ],
+                        check: "What is the difference between `git merge` and `git rebase`?"
+                    }
+                ]
+            },
+            month2: {
+                title: "Month 2: JavaScript Mastery",
+                goal: "Master logic and asynchronous programming.",
+                intro: "Now we add the brain. JavaScript is the engine of the modern web. This month is about pure logic—manipulating data, handling events, and talking to servers. Do not rush this; frameworks like React are useless if you don't understand the underlying JS.",
+                project: {
+                    title: "Personal Productivity Dashboard",
+                    desc: "Fetches weather from an API, has a Todo list with LocalStorage persistence.",
+                    icon: "⚡"
+                },
+                weeks: [
+                    {
+                        id: "w5", title: "Week 5: Fundamentals & ES6+",
+                        days: ["Topics: Scope, Hoisting, Arrow functions, Destructuring, Template Literals."],
+                        resources: [{ name: "JavaScript.info", url: "https://javascript.info/", type: "Docs" }],
+                        check: "What is the difference between `var`, `let`, and `const` scope?"
+                    },
+                    {
+                        id: "w6", title: "Week 6: Arrays & Objects (The Core)",
+                        days: ["Topics: map, filter, reduce, find. High-order functions."],
+                        resources: [{ name: "The Net Ninja (YT)", url: "https://www.youtube.com/@NetNinja", type: "Video" }],
+                        check: "How does `reduce` work compared to a `for` loop?"
+                    },
+                    {
+                        id: "w7", title: "Week 7: DOM & Events",
+                        days: ["Topics: Selecting elements, Event bubbling, Delegation, LocalStorage."],
+                        resources: [{ name: "Wes Bos - JS30", url: "https://javascript30.com/", type: "Course" }],
+                        check: "What is Event Bubbling?"
+                    },
+                    {
+                        id: "w8", title: "Week 8: Async JS & APIs",
+                        days: ["Topics: Promises, Async/Await, Fetch API, Error Handling."],
+                        resources: [{ name: "MDN Fetch API", url: "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API", type: "Docs" }],
+                        check: "Why do we use 'await' inside an 'async' function?"
+                    }
+                ]
+            },
+            month3: {
+                title: "Month 3: React & State Management",
+                goal: "Build dynamic, component-based applications.",
+                intro: "Welcome to the modern era. We move from imperative DOM manipulation to declarative UI with React. You will learn to think in components, manage state, and eventually use Next.js, the framework that powers the enterprise web.",
+                project: {
+                    title: "E-Commerce Frontend",
+                    desc: "Product listing, Filter logic, Shopping cart state management.",
+                    icon: "🛒"
+                },
+                weeks: [
+                    {
+                        id: "w9", title: "Week 9: React Essentials",
+                        days: ["Topics: Components, Props, JSX, useState."],
+                        resources: [{ name: "React.dev", url: "https://react.dev/", type: "Docs" }],
+                        check: "Why should you never modify state directly in React?"
+                    },
+                    {
+                        id: "w10", title: "Week 10: Hooks & Side Effects",
+                        days: ["Topics: useEffect, useRef, Custom Hooks."],
+                        resources: [{ name: "Dave Gray React", url: "https://www.youtube.com/@DaveGrayTeachesCode", type: "Video" }],
+                        check: "When should you NOT use a dependency in `useEffect`?"
+                    },
+                    {
+                        id: "w11", title: "Week 11: Routing & Context API",
+                        days: ["Topics: React Router 6, useContext for global state."],
+                        resources: [{ name: "PedroTech (YT)", url: "https://www.youtube.com/@PedroTechnologies", type: "Video" }],
+                        check: "What problem does Context API solve?"
+                    },
+                    {
+                        id: "w12", title: "Week 12: Next.js Fundamentals",
+                        days: ["Topics: App Router, Server vs. Client components."],
+                        resources: [{ name: "Next.js Docs", url: "https://nextjs.org/docs", type: "Docs" }],
+                        check: "What is the benefit of Server Components?"
+                    }
+                ]
+            },
+            month4: {
+                title: "Month 4: Backend (Node.js & Express)",
+                goal: "Build secure, scalable server-side APIs.",
+                intro: "You are now entering Full Stack territory. This month focuses on the 'invisible' part of apps: the server. You will learn how to build your own APIs, design databases, and handle authentication securely.",
+                project: {
+                    title: "RESTful Blog API",
+                    desc: "User login, Create/Update/Delete posts with DB storage.",
+                    icon: "🔙"
+                },
+                weeks: [
+                    {
+                        id: "w13", title: "Week 13: Node.js & Server Basics",
+                        days: ["Topics: Modules, FS, Path, Express.js Middleware."],
+                        resources: [{ name: "Dave Gray Node.js", url: "https://www.youtube.com/playlist?list=PL0Zuz27SZ-6PFkIxaJ6Xx_X46avTM1njC", type: "Video" }],
+                        check: "What is Middleware in Express?"
+                    },
+                    {
+                        id: "w14", title: "Week 14: REST API Design",
+                        days: ["Topics: CRUD operations, Status codes, Controllers."],
+                        resources: [{ name: "Restapitutorial.com", url: "https://www.restapitutorial.com/", type: "Docs" }],
+                        check: "What makes an API 'RESTful'?"
+                    },
+                    {
+                        id: "w15", title: "Week 15: Databases (PostgreSQL)",
+                        days: ["Topics: Schema design, Relationships, Prisma ORM."],
+                        resources: [{ name: "Prisma Docs", url: "https://www.prisma.io/docs", type: "Docs" }],
+                        check: "SQL vs NoSQL: When to use which?"
+                    },
+                    {
+                        id: "w16", title: "Week 16: Authentication",
+                        days: ["Topics: JWT, Bcrypt, Middleware protection."],
+                        resources: [{ name: "Auth0 Blog", url: "https://auth0.com/blog/", type: "Blog" }],
+                        check: "Why do we hash passwords before saving them?"
+                    }
+                ]
+            },
+            month5: {
+                title: "Month 5: Full-Stack Integration",
+                goal: "Connecting everything and adding professional features.",
+                intro: "This is where the magic happens. You will connect your React frontend to your Node backend (or use Next.js for both). We also cover advanced, resume-boosting features like real-time sockets and image handling.",
+                project: {
+                    title: "Real-time Chat Application",
+                    desc: "Next.js, Tailwind, PostgreSQL, Pusher.",
+                    icon: "💬"
+                },
+                weeks: [
+                    {
+                        id: "w17", title: "Week 17: Next.js Server Actions",
+                        days: ["Topics: Fetching data on the server, Mutations without fetch calls."],
+                        resources: [{ name: "Next.js Dashboard Tutorial", url: "https://nextjs.org/learn", type: "Tutorial" }],
+                        check: "How do Server Actions simplify form handling?"
+                    },
+                    {
+                        id: "w18", title: "Week 18: Server Side Rendering",
+                        days: ["Topics: SSR, SSG, ISR in depth."],
+                        resources: [],
+                        check: "When to use Client Side Rendering vs Server Side Rendering?"
+                    },
+                    {
+                        id: "w19", title: "Week 19: Advanced Features (Images)",
+                        days: ["Topics: Image uploads (Cloudinary/UploadThing)."],
+                        resources: [{ name: "CodeWithAntonio", url: "https://www.youtube.com/@codewithantonio", type: "Video" }],
+                        check: "Why use a specialized service for images?"
+                    },
+                    {
+                        id: "w20", title: "Week 20: Real-time Data",
+                        days: ["Topics: Pusher/WebSockets."],
+                        resources: [],
+                        check: "Polling vs WebSockets: What's the difference?"
+                    }
+                ]
+            },
+            month6: {
+                title: "Month 6: AI Integration & Capstone",
+                goal: "Future-proof your skills with AI and finish your portfolio.",
+                intro: "The final stretch. In 2026, an app without AI is legacy. You will integrate LLMs into your stack and build your massive Capstone project to show employers.",
+                project: {
+                    title: "AI Content Generator SaaS",
+                    desc: "Users sign up, input prompts, get AI-generated posts saved to dashboard.",
+                    icon: "🧠"
+                },
+                weeks: [
+                    {
+                        id: "w21", title: "Week 21: AI APIs (Gemini/OpenAI)",
+                        days: ["Topics: API Keys, Prompts, Temperature, Streaming responses."],
+                        resources: [{ name: "Vercel AI SDK", url: "https://sdk.vercel.ai/docs", type: "Docs" }],
+                        check: "What is 'Temperature' in an LLM?"
+                    },
+                    {
+                        id: "w22", title: "Week 22: Vector Databases",
+                        days: ["Topics: Embeddings, Pinecone/Supabase pgvector."],
+                        resources: [],
+                        check: "What is an Embedding?"
+                    },
+                    {
+                        id: "w23", title: "Week 23: Capstone Development I",
+                        days: ["Build: Authentication, Database Schema, Basic UI."],
+                        resources: [],
+                        check: "Project Milestone 1 Complete?"
+                    },
+                    {
+                        id: "w24", title: "Week 24: Capstone Development II",
+                        days: ["Build: AI Integration, Payments (Stripe), Deployment."],
+                        resources: [],
+                        check: "Project Deployed?"
+                    }
+                ]
+            }
+        };
+
+        // --- 2. State Management ---
+        const state = {
+            completedWeeks: JSON.parse(localStorage.getItem('roadmapProgress')) || [],
+            currentView: 'dashboard'
+        };
+
+        // --- 3. Core Functions ---
+
+        function init() {
+            renderView('dashboard');
+            updateProgress();
+        }
+
+        function switchView(viewName) {
+            state.currentView = viewName;
+            
+            // Update Tab Styles
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if(btn.id === `btn-${viewName}`) {
+                    btn.classList.remove('inactive-tab', 'hover:bg-stone-50');
+                    btn.classList.add('active-tab');
+                } else {
+                    btn.classList.add('inactive-tab', 'hover:bg-stone-50');
+                    btn.classList.remove('active-tab');
+                }
+            });
+
+            renderView(viewName);
+        }
+
+        function renderView(viewName) {
+            const container = document.getElementById('main-content');
+            const data = roadmapData[viewName];
+
+            if (viewName === 'dashboard') {
+                container.innerHTML = `
+                    <div class="animate-fade-in">
+                        <div class="mb-6">
+                            <h2 class="text-3xl font-bold text-stone-800">${data.title}</h2>
+                            <p class="text-lg text-stone-500 mt-2 max-w-3xl">${data.description}</p>
+                        </div>
+                        ${data.content}
+                        
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                             <h3 class="text-lg font-bold text-stone-800 mb-4">Quick Stats</h3>
+                             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="p-4 bg-orange-50 rounded-lg text-center">
+                                    <div class="text-2xl font-bold text-orange-600">6</div>
+                                    <div class="text-xs text-stone-500 uppercase">Months</div>
+                                </div>
+                                <div class="p-4 bg-blue-50 rounded-lg text-center">
+                                    <div class="text-2xl font-bold text-blue-600">24</div>
+                                    <div class="text-xs text-stone-500 uppercase">Weeks</div>
+                                </div>
+                                <div class="p-4 bg-green-50 rounded-lg text-center">
+                                    <div class="text-2xl font-bold text-green-600">6</div>
+                                    <div class="text-xs text-stone-500 uppercase">Projects</div>
+                                </div>
+                                <div class="p-4 bg-purple-50 rounded-lg text-center">
+                                    <div class="text-2xl font-bold text-purple-600">Job</div>
+                                    <div class="text-xs text-stone-500 uppercase">Ready</div>
+                                </div>
+                             </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Render Chart after DOM update
+                setTimeout(renderDashboardChart, 0);
+            } else {
+                // Render Month View
+                let weeksHtml = data.weeks.map(week => {
+                    const isChecked = state.completedWeeks.includes(week.id);
+                    return `
+                    <div class="week-card bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden mb-4">
+                        <div class="p-5 flex items-start justify-between cursor-pointer" onclick="toggleWeekDetail('${week.id}')">
+                            <div>
+                                <h4 class="font-bold text-stone-800 text-lg">${week.title}</h4>
+                                <div class="flex items-center mt-2 space-x-2">
+                                    <span class="text-xs font-semibold px-2 py-1 bg-stone-100 text-stone-600 rounded">5 Days</span>
+                                    <span class="text-xs font-semibold px-2 py-1 bg-amber-50 text-amber-700 rounded">${week.resources.length} Resources</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3" onclick="event.stopPropagation()">
+                                <label class="flex items-center cursor-pointer select-none">
+                                    <span class="mr-2 text-sm text-stone-400 font-medium">${isChecked ? 'Completed' : 'Mark Done'}</span>
+                                    <input type="checkbox" class="custom-checkbox" onchange="toggleCompletion('${week.id}')" ${isChecked ? 'checked' : ''}>
+                                </label>
+                            </div>
+                        </div>
+                        <div id="detail-${week.id}" class="hidden bg-stone-50 border-t border-stone-100 p-5 animate-slide-down">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h5 class="text-sm font-bold text-stone-700 uppercase mb-2 tracking-wide">Daily Schedule</h5>
+                                    <ul class="space-y-2 text-sm text-stone-600">
+                                        ${week.days.map(day => `<li class="flex items-start"><span class="mr-2 text-amber-500">•</span> ${day}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h5 class="text-sm font-bold text-stone-700 uppercase mb-2 tracking-wide">Resources</h5>
+                                    <ul class="space-y-2 text-sm">
+                                        ${week.resources.length > 0 ? week.resources.map(res => `
+                                            <li><a href="${res.url}" target="_blank" class="text-amber-600 hover:underline flex items-center"><span class="mr-2 text-xs bg-white border border-stone-200 px-1 rounded">${res.type}</span> ${res.name}</a></li>
+                                        `).join('') : '<li class="text-stone-400 italic">Self-study / Project Work</li>'}
+                                    </ul>
+                                    
+                                    ${week.check ? `
+                                    <div class="mt-4 pt-4 border-t border-stone-200">
+                                        <h5 class="text-xs font-bold text-stone-500 uppercase mb-1">Knowledge Check</h5>
+                                        <p class="text-sm text-stone-800 italic">"${week.check}"</p>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `}).join('');
+
+                container.innerHTML = `
+                    <div class="animate-fade-in space-y-6">
+                        <div class="bg-gradient-to-r from-stone-800 to-stone-700 text-white rounded-xl p-8 shadow-lg">
+                            <h2 class="text-3xl font-bold mb-2">${data.title}</h2>
+                            <p class="text-stone-200 text-lg max-w-2xl">${data.intro}</p>
+                            <div class="mt-6 flex items-center space-x-2 text-sm font-medium bg-white/10 w-fit px-4 py-2 rounded-full backdrop-blur-sm">
+                                <span>🎯 Goal:</span>
+                                <span class="text-amber-300">${data.goal}</span>
+                            </div>
+                        </div>
+
+                        <!-- Project Card -->
+                        <div class="bg-amber-50 rounded-xl p-6 border border-amber-100 flex items-start space-x-4">
+                            <div class="bg-white p-3 rounded-full shadow-sm text-2xl">${data.project.icon}</div>
+                            <div>
+                                <h3 class="font-bold text-stone-800 text-lg">Monthly Project: ${data.project.title}</h3>
+                                <p class="text-stone-600 mt-1">${data.project.desc}</p>
+                            </div>
+                        </div>
+
+                        <!-- Weeks List -->
+                        <div>
+                            <h3 class="text-xl font-bold text-stone-800 mb-4">Weekly Breakdown</h3>
+                            ${weeksHtml}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // --- 4. Helper Functions ---
+
+        function toggleWeekDetail(id) {
+            const el = document.getElementById(`detail-${id}`);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        function toggleCompletion(weekId) {
+            if (state.completedWeeks.includes(weekId)) {
+                state.completedWeeks = state.completedWeeks.filter(id => id !== weekId);
+            } else {
+                state.completedWeeks.push(weekId);
+            }
+            localStorage.setItem('roadmapProgress', JSON.stringify(state.completedWeeks));
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const totalWeeks = 24; // 6 months * 4 weeks
+            const completed = state.completedWeeks.length;
+            const percent = Math.round((completed / totalWeeks) * 100);
+
+            // Update Header Widget
+            document.getElementById('global-progress-bar').style.width = `${percent}%`;
+            document.getElementById('global-progress-text').innerText = `${percent}%`;
+
+            // Update Dashboard Widget if visible
+            const dashCount = document.getElementById('dash-completed-count');
+            if(dashCount) {
+                dashCount.innerText = `${completed} / ${totalWeeks}`;
+            }
+        }
+
+        function renderDashboardChart() {
+            const ctx = document.getElementById('curriculumChart');
+            if (!ctx) return;
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Frontend (HTML/CSS)', 'JS Logic', 'React Ecosystem', 'Backend (Node/DB)', 'AI/Integration'],
+                    datasets: [{
+                        data: [20, 25, 25, 20, 10], // Approximate weight based on timeline
+                        backgroundColor: [
+                            '#f59e0b', // Amber 500
+                            '#fcd34d', // Amber 300
+                            '#78716c', // Stone 500
+                            '#44403c', // Stone 700
+                            '#a8a29e'  // Stone 400
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: { family: "'Inter', sans-serif" }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#44403c',
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
